@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>for you lovelove</title>
+
+<style>
+/* background gradient & stars */
+body{
+  margin:0;
+  font-family:'Arial', sans-serif;
+  text-align:center;
+  overflow:hidden;
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="3" fill="pink" /></svg>') 16 16, auto;
+}
+
+/* animated gradient overlay */
+#bg{
+  position:fixed;
+  width:100%;
+  height:100%;
+  top:0;
+  left:0;
+  background: linear-gradient(135deg,#1a1a2e,#162447,#1f4068,#4b0082);
+  background-size: 400% 400%;
+  animation: gradientAnim 15s ease infinite;
+  z-index:-2;
+}
+@keyframes gradientAnim{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* stars */
+.star{
+  position:absolute;
+  background:white;
+  border-radius:50%;
+  opacity:0.7;
+  animation: floatStar linear infinite;
+}
+@keyframes floatStar{
+  0%{transform:translateY(0);}
+  100%{transform:translateY(-120vh);}
+}
+
+/* question heading */
+h1{
+  margin-top:120px;
+  font-size:45px;
+  background: linear-gradient(90deg,#00ffff,#ff00ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight:bold;
+}
+
+/* buttons */
+button{
+  padding:15px 30px;
+  font-size:20px;
+  border:none;
+  border-radius:15px;
+  margin:10px;
+  cursor:pointer;
+  transition:0.3s;
+  position:relative;
+  z-index:1;
+}
+#yes{
+  background:#4a00e0;
+  color:white;
+  box-shadow: 0 0 10px #00f,0 0 20px #4a00e0;
+}
+#no{
+  background:#000;
+  color:white;
+  box-shadow: 0 0 5px #555;
+}
+
+/* love meter */
+#meter{
+  width:300px;
+  height:25px;
+  background:#222;
+  margin:40px auto;
+  border-radius:20px;
+  overflow:hidden;
+  display:none;
+}
+#fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#00ffff,#ff00ff);
+}
+
+/* message box */
+#message{
+  display:none;
+  width:75%;
+  margin:auto;
+  font-size:18px;
+  line-height:1.8;
+  text-align:left;
+  background: rgba(0,0,0,0.5);
+  padding:20px;
+  border-radius:15px;
+  color:white;
+}
+
+/* floating hearts */
+.heart{
+  position:absolute;
+  font-size:24px;
+  animation:float 5s linear forwards;
+}
+@keyframes float{
+  0%{transform:translateY(100vh);opacity:1;}
+  100%{transform:translateY(-20vh);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<h1 id="question">do you wanna see the message?</h1>
+
+<button id="yes">yes</button>
+<button id="no">no</button>
+
+<div id="meter"><div id="fill"></div></div>
+
+<div id="message"><p id="text"></p></div>
+
+<audio id="bgmusic" autoplay loop></audio>
+
+<script>
+// stars
+for(let i=0;i<100;i++){
+  let star = document.createElement("div");
+  star.className="star";
+  star.style.width = Math.random()*3+1+"px";
+  star.style.height = star.style.width;
+  star.style.left = Math.random()*100+"vw";
+  star.style.top = Math.random()*100+"vh";
+  star.style.animationDuration = Math.random()*10+5+"s";
+  document.body.appendChild(star);
+}
+
+// music autoplay
+window.addEventListener('DOMContentLoaded', () => {
+  let audio = document.getElementById('bgmusic');
+  audio.src = "music.mp3";
+  audio.volume = 0.5;
+  audio.play().catch(e=>console.log("autoplay blocked"));
+});
+document.addEventListener('click', function firstClick(){
+  let audio = document.getElementById('bgmusic');
+  audio.play();
+  document.removeEventListener('click', firstClick);
+});
+
+let yes=document.getElementById("yes");
+let no=document.getElementById("no");
+let message=document.getElementById("text");
+let index=0;
+let size=20;
+let noClicks=0;
+let chaseThreshold=4;
+
+// NO button
+let noTexts=[
+  "no","are you sure?","think about it :(","really sure?","don't break my heart 😭","last chance..."
+];
+no.onclick=function(){
+  if(index<noTexts.length-1) index++;
+  no.innerText=noTexts[index];
+  size+=15; yes.style.fontSize=size+"px";
+  noClicks++;
+  if(noClicks>=chaseThreshold){
+    document.addEventListener('mousemove', chaseYes);
+  }
+}
+
+// YES chases cursor after threshold
+function chaseYes(e){
+  let x=e.clientX, y=e.clientY;
+  yes.style.position="absolute";
+  yes.style.left=(x+Math.random()*80-40)+"px";
+  yes.style.top=(y+Math.random()*30-15)+"px";
+}
+
+// YES button
+yes.onclick=function(){
+  document.getElementById("question").style.display="none";
+  yes.style.display="none";
+  no.style.display="none";
+  document.removeEventListener('mousemove', chaseYes);
+
+  let meter=document.getElementById("meter");
+  let fill=document.getElementById("fill");
+  meter.style.display="block";
+  let width=0;
+  let load=setInterval(function(){
+    width+=2;
+    fill.style.width=width+"%";
+    if(width>=100){
+      clearInterval(load);
+      meter.style.display="none";
+      showMessage();
+    }
+  },40);
+}
+
+// typewriter effect no white flash
+function showMessage(){
+  document.getElementById("message").style.display="block";
+  let text=`hi lovelove.
+
+i know that these past few days, i have been distant—colder than the version of me you first met, quieter than the girl who used to answer you with warmth so effortlessly. and i’m aware that from the outside it might have seemed confusing, maybe even unfair. you were giving sincerity, patience, and openness, while i appeared withdrawn, inconsistent, almost unreadable. but the truth is… there was a reason behind that silence.
+
+i needed to observe something. not you as a person, but the steadiness of your presence.
+
+people often show their brightest colors when everything is light, easy, and reciprocated. affection is simple when the atmosphere is warm, when every message is answered with another sweet message, when everything flows without resistance. but the real question—the one that quietly lingers beneath every beginning—is this: what happens when the weather changes?
+
+so i allowed myself to be imperfect in front of you. i let you see the part of me that isn’t constantly soft or sweet. the part that withdraws, that gets overwhelmed, that moves through mood swings and complicated thoughts. i wanted to know whether you were only present for the easy version of me, or if you would remain even when i wasn’t the easiest person to understand.
+
+and you stayed.
+
+even when you told me you were overthinking, even when you admitted you cried, even when your mind was probably running through countless questions and doubts—you still stayed. you didn’t disappear, you didn’t turn cold in return, and you didn’t treat my distance as a reason to walk away. you continued showing up with patience instead of pride.
+
+that, matthew, is something i noticed very carefully.
+
+because for me, love—or even the beginning of it—has never been about dramatic words or grand gestures alone. it’s about constancy. it’s about the quiet decision someone makes to remain when things are uncertain, when emotions fluctuate, when the person they care about is not perfectly easy to handle.
+
+and in those moments, you showed me something rare: sincerity without condition.
+
+while you were courting me, you told me about the nights you overthought, about the emotions that made you cry, about how much you genuinely cared. at first i listened, but i also wondered if those words would survive the test of time and reality. because feelings spoken during courtship can sometimes be intense but temporary.
+
+yet you proved that your presence was not just a fleeting emotion—it was a choice.
+
+so now, after watching, thinking, and feeling things more deeply than i probably showed on the surface, i realized something very simple.
+
+the question isn’t whether you care. you already proved that you do.
+the real question now is whether i’m ready to stop standing at the doorway and finally step into what you’ve been offering with sincerity.
+
+and my answer is this:
+
+yes.
+
+not a hesitant yes.
+not a temporary yes.
+but the kind of yes that comes after careful thought and quiet observation.
+
+so, matthew… lovelove…
+
+if you’re still willing to hold the same sincerity you’ve shown me these past weeks, if you’re still ready to walk through both the warm days and the complicated ones with me—
+
+then let me finally say the words that you’ve been patiently waiting to hear.
+
+yes.
+
+tayo na.`;
+
+  let i=0;
+  function type(){
+    if(i<text.length){
+      message.innerHTML+=text.charAt(i);
+      i++;
+      setTimeout(type,20);
+    }
+  }
+  type();
+
+  // floating hearts
+  for(let i=0;i<40;i++){
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(Math.random()*25+20)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),5000);
+  }
+}
+</script>
+
+</body>
+</html>
